@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 // `npm run dev`로 띄울 때는 /api를 게이트웨이로 넘긴다. 주소는 환경 변수 GATEWAY_URL로 준다(컴포즈의 게이트웨이 포트).
 export default defineConfig({
   plugins: [react()],
+  test: { environment: 'jsdom', globals: true },
   server: {
     proxy: process.env.GATEWAY_URL ? { '/api': process.env.GATEWAY_URL } : undefined,
   },
