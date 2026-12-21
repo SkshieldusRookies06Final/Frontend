@@ -8,4 +8,8 @@ export default defineConfig({
   server: {
     proxy: process.env.GATEWAY_URL ? { '/api': process.env.GATEWAY_URL } : undefined,
   },
+  // 단위 시험(npm test)은 브라우저 대신 jsdom에서 돈다
+  test: {
+    environment: 'jsdom',
+  },
 })
