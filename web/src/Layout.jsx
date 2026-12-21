@@ -1,5 +1,7 @@
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import Brand from './Brand.jsx'
+import { api } from './api.js'
 import { clearToken } from './auth/token.js'
 import { GridIcon, LogoutIcon, ReportIcon, SearchIcon } from './icons.jsx'
 
@@ -17,20 +19,28 @@ const MENU = [
 /** 로그인한 뒤 모든 화면이 같이 쓰는 틀(왼쪽 메뉴 · 상단). 화면은 Outlet 자리에 들어간다. */
 export default function Layout() {
   const { pathname } = useLocation()
-  const navigate = useNavigate()
+  const [username, setUsername] = useState('')
   const here = MENU.flatMap((m) => m.items).find((item) => item.to === pathname)
 
-  function logout() {
-    clearToken()
-    navigate('/login')
-  }
+  // 토큰이 지났으면 여기서 401을 받고 로그인 화면으로 간다. 다른 오류면 이름만 비워 둔다.
+  useEffect(() => {
+    api('GET', '/auth/me').then((me) => setUsername(me.username), () => {})
+  }, [])
 
   return (
     <div className="shell">
       <Brand sub="SECURITY OPERATIONS CENTER" />
       <header className="topbar">
         <div>Cloud SOC / <b>{here?.label}</b></div>
-        <button onClick={logout} aria-label="로그아웃" title="로그아웃"><LogoutIcon /></button>
+        <div className="user">
+          {username && (
+            <>
+              <span className="avatar" aria-hidden="true">{(username[0] + username.at(-1)).toUpperCase()}</span>
+              <div><strong>{username}</strong><small>관제 요원</small></div>
+            </>
+          )}
+          <button onClick={clearToken} aria-label="로그아웃" title="로그아웃"><LogoutIcon /></button>
+        </div>
       </header>
       <nav className="menu">
         {MENU.map(({ group, items }) => (

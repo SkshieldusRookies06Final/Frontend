@@ -72,6 +72,7 @@ async function login() {
 
 test('stores the token in session storage and goes to the main page after login', async () => {
   respond(200, { access_token: 'jwt', token_type: 'Bearer', expires_in: 3600 })
+  respond(200, { username: 'analyst1' }) // 관제 메인이 부르는 /auth/me
   await login()
   expect(await screen.findByRole('heading', { name: '관제 메인' })).toBeTruthy()
   expect(sessionStorage.getItem('access_token')).toBe('jwt')

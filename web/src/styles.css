@@ -75,3 +75,9 @@ button:disabled { cursor: default; opacity: .6; }
   .menu div { display: flex; }
   .menu a, .menu span { margin: 0; white-space: nowrap; }
 }
+
+.user { display: flex; align-items: center; gap: 8px; line-height: 1.25; }
+.user strong { display: block; font-size: 13px; color: var(--text); }
+.user small { font-size: 11px; }
+.avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #1f3657; color: #c9daf5; font-size: 11px; font-weight: 700; }
+.user button { margin-left: 18px; }
