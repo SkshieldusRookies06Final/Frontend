@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import LoginForm from './LoginForm.jsx'
 import SignupForm from './SignupForm.jsx'
 import Brand from '../Brand.jsx'
 import { CheckIcon } from '../icons.jsx'
 
 /** SCR-001 가입 · 로그인. 한 화면에 두 탭을 둔다. */
 export default function AuthPage() {
+  const navigate = useNavigate()
   const [tab, setTab] = useState('login')
   const [joined, setJoined] = useState('') // 방금 가입한 아이디. 로그인 탭에 채워 둔다
 
@@ -23,7 +26,7 @@ export default function AuthPage() {
       {tab === 'signup' ? <SignupForm onDone={handleJoined} /> : (
         <>
           {joined && <p className="message notice" role="status"><CheckIcon />가입됐습니다.</p>}
-          <p>로그인은 준비 중입니다.</p>
+          <LoginForm username={joined} onDone={() => navigate('/')} />
         </>
       )}
     </div></main>

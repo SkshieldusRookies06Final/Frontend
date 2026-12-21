@@ -47,3 +47,31 @@ button:disabled { cursor: default; opacity: .6; }
 .error { color: var(--danger); margin-bottom: 4px; }
 .notice { margin-bottom: 16px; padding: 9px 12px; border: 1px solid #1f5c43; border-radius: 4px; background: #123327; color: var(--ok); font-weight: 600; }
 .link { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
+
+/* 로그인한 뒤의 공통 틀 */
+.shell { display: grid; grid-template: 70px 1fr / 238px 1fr; min-height: 100vh; }
+.shell > .brand { padding: 0 24px; background: var(--bar); border: solid var(--line); border-width: 0 1px 1px 0; }
+.shell > .brand small { font-size: 10px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 32px; background: var(--bar); border-bottom: 1px solid var(--line); color: var(--sub); }
+.topbar b { margin-left: 6px; color: var(--text); }
+.topbar button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 6px; background: none; color: var(--sub); }
+.topbar button:hover { background: var(--line); color: var(--text); }
+.topbar svg, .menu svg { width: 17px; height: 17px; }
+.menu { padding: 16px 12px; background: var(--bar); border-right: 1px solid var(--line); }
+.menu h2 { margin: 0; padding: 4px 10px 6px; font-size: 11px; color: #7d899b; }
+.menu a, .menu span { display: flex; align-items: center; gap: 10px; height: 40px; margin-bottom: 4px; padding: 0 10px; border-radius: 6px; color: #c3cbd6; text-decoration: none; }
+.menu a:hover { background: var(--panel); }
+.menu a[aria-current="page"] { background: #132544; color: #7fb0ff; font-weight: 700; }
+.menu span { color: #657186; cursor: default; }
+.page { min-width: 0; padding: 26px 32px; }
+.page h1 { margin: 0 0 28px; font-size: 22px; }
+.panel { padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--sub); }
+@media (max-width: 800px) {
+  .shell { grid-template: auto auto auto 1fr / 1fr; }
+  .shell > .brand, .topbar { min-height: 60px; }
+  .topbar, .page { padding-inline: 16px; }
+  .menu { display: flex; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .menu h2 { display: none; }
+  .menu div { display: flex; }
+  .menu a, .menu span { margin: 0; white-space: nowrap; }
+}
