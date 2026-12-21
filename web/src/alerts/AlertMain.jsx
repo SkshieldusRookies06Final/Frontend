@@ -1,5 +1,6 @@
-// 관제 메인(SCR-002)의 알림 요약과 목록(G07c-T-005).
-// 오류 상태(400 · 401 · 503)는 G07d-T-002, 스트림은 G07e-T-002가 더한다.
+// 관제 메인(SCR-002)의 알림 요약과 목록(G07c-T-005)과 그 오류 상태(G07d-T-002). 스트림은 G07e-T-002가 더한다.
+// 오류: 400은 서버의 message를 목록 자리에, 503 · 연결 실패는 "알림을 불러오지 못했습니다"와 다시 시도.
+// 401은 공통 요청 도구(G02d-T-002)가 토큰을 버리고 로그인 화면으로 보내므로 여기서는 따로 보이지 않는다.
 import { useEffect, useRef, useState } from 'react'
 import { fetchAlerts, fetchSummary, PRIORITY_FILTERS, STATUS_FILTERS } from './alertApi.js'
 import { formatKst, formatProbability, STATUS_LABEL } from './format.js'
@@ -14,39 +15,73 @@ export default function AlertMain() {
   const [page, setPage] = useState(null) // { items, total }
   const [summary, setSummary] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [listError, setListError] = useState(null) // { status, code, message }
+  const [summaryFailed, setSummaryFailed] = useState(false)
+  const [reload, setReload] = useState(0) // 다시 시도를 누를 때마다 1씩 는다
   const seq = useRef(0)
 
   const statusFilter = STATUS_FILTERS.find((f) => f.key === statusKey)
   const priorityFilter = PRIORITY_FILTERS.find((f) => f.key === priorityKey)
 
   useEffect(() => {
-    fetchSummary().then(setSummary, () => {})
-  }, [])
+    let alive = true
+    setSummaryFailed(false)
+    fetchSummary().then(
+      (s) => alive && setSummary(s),
+      (e) => alive && e.status !== 401 && setSummaryFailed(true),
+    )
+    return () => {
+      alive = false
+    }
+  }, [reload])
 
   useEffect(() => {
     // 거르기를 빨리 바꾸면 늦게 온 앞 응답을 버린다
+    // 다시 시도할 때는 보이던 목록을 지우지 않는다. 거르기를 바꿀 때만 비운다(changeFilter).
     const mine = ++seq.current
     setLoading(true)
-    setPage(null)
+    setListError(null)
     fetchAlerts(statusFilter.values, priorityFilter.values)
       .then((p) => mine === seq.current && setPage(p))
-      .catch(() => {})
+      .catch((e) => mine === seq.current && e.status !== 401 && setListError(e))
       .finally(() => mine === seq.current && setLoading(false))
-  }, [statusFilter, priorityFilter])
+  }, [statusFilter, priorityFilter, reload])
+
+  const changeFilter = (set) => (key) => {
+    setPage(null)
+    set(key)
+  }
+
+  const invalidParam = listError?.status === 400
+  const unavailable = (listError && !invalidParam) || summaryFailed
 
   return (
     <main className="alert-main">
       <h1 className="alert-main__title">관제 메인</h1>
+      {unavailable && (
+        <div className="alert-error" role="alert">
+          <span>알림을 불러오지 못했습니다</span>
+          <button type="button" onClick={() => setReload((n) => n + 1)} disabled={loading}>
+            다시 시도
+          </button>
+        </div>
+      )}
       <Summary summary={summary} />
       <section className="alert-list" aria-label="알림 목록">
         <header className="alert-list__head">
           <h2>
-            {statusFilter.label} 알림 <span className="alert-list__total">{loading || !page ? '-' : page.total}</span>
+            {statusFilter.label} 알림 <span className="alert-list__total">{!page ? '-' : page.total}</span>
           </h2>
-          <FilterGroup name="상태" filters={STATUS_FILTERS} value={statusKey} onChange={setStatusKey} />
-          <FilterGroup name="위험 등급" filters={PRIORITY_FILTERS} value={priorityKey} onChange={setPriorityKey} />
+          <FilterGroup name="상태" filters={STATUS_FILTERS} value={statusKey} onChange={changeFilter(setStatusKey)} />
+          <FilterGroup name="위험 등급" filters={PRIORITY_FILTERS} value={priorityKey} onChange={changeFilter(setPriorityKey)} />
         </header>
-        <AlertTable page={page} loading={loading} />
+        {invalidParam ? (
+          <p className="alert-list__message" role="alert">
+            {listError.message}
+          </p>
+        ) : (
+          <AlertTable page={page} loading={loading} />
+        )}
       </section>
     </main>
   )
@@ -110,7 +145,7 @@ function FilterGroup({ name, filters, value, onChange }) {
 }
 
 function AlertTable({ page, loading }) {
-  if (loading) {
+  if (loading && !page) {
     return (
       <div className="alert-table" aria-busy="true">
         <TableHead />

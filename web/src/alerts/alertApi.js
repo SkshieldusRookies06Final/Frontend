@@ -16,16 +16,26 @@ export const PRIORITY_FILTERS = [
   { key: 'P3', label: 'P3', values: ['P3'] },
 ]
 
+// 실패하면 status · code · message가 있는 오류를 던진다. 연결하지 못하면 status가 0이다(G02d-T-002의 api와 같은 모양).
 async function request(path) {
-  const res = await fetch(`/api${path}`, { headers: { Accept: 'application/json' } })
+  let res
+  try {
+    res = await fetch(`/api${path}`, { headers: { Accept: 'application/json' } })
+  } catch {
+    throw apiError(0, 'NETWORK', '연결하지 못했습니다')
+  }
   if (!res.ok) {
-    const body = await res.json().catch(() => null)
-    const err = new Error(body?.message ?? `HTTP ${res.status}`)
-    err.status = res.status
-    err.code = body?.code
-    throw err
+    const body = await res.json().catch(() => ({}))
+    throw apiError(res.status, body.code, body.message)
   }
   return res.json()
+}
+
+function apiError(status, code, message) {
+  const err = new Error(message ?? `HTTP ${status}`)
+  err.status = status
+  err.code = code
+  return err
 }
 
 // GET /alerts?status=NEW&status=ACK&priority=P1… → { items, total }
