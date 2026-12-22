@@ -1,12 +1,15 @@
-// 관제 메인(SCR-002)의 알림 요약과 목록(G07c-T-005).
-// 오류 상태(400 · 401 · 503)는 G07d-T-002, 스트림은 G07e-T-002가 더한다.
+// 관제 메인(SCR-002)의 알림 요약과 목록(G07c-T-005)과 스트림(G07e-T-002).
+// 오류 상태(400 · 401 · 503)는 G07d-T-002가 더한다.
 import { useEffect, useRef, useState } from 'react'
 import { fetchAlerts, fetchSummary, PRIORITY_FILTERS, STATUS_FILTERS } from './alertApi.js'
 import { formatKst, formatProbability, STATUS_LABEL } from './format.js'
+import { insertAlert } from './insertAlert.js'
+import { useAlertStream } from './useAlertStream.js'
 import './AlertMain.css'
 
 const PRIORITIES = ['P1', 'P2', 'P3']
 const SKELETON_ROWS = 8
+const HIGHLIGHT_MS = 3000 // 새 알림을 잠깐 강조하는 시간
 
 export default function AlertMain() {
   const [statusKey, setStatusKey] = useState('OPEN')
@@ -14,39 +17,64 @@ export default function AlertMain() {
   const [page, setPage] = useState(null) // { items, total }
   const [summary, setSummary] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [refresh, setRefresh] = useState(0) // 스트림이 열릴 때마다 1씩 — 목록과 요약을 다시 조회
+  const [summaryTick, setSummaryTick] = useState(0) // 새 알림이 오면 요약만 다시 조회
+  const [fresh, setFresh] = useState(() => new Set()) // 강조 중인 새 알림 번호
   const seq = useRef(0)
 
   const statusFilter = STATUS_FILTERS.find((f) => f.key === statusKey)
   const priorityFilter = PRIORITY_FILTERS.find((f) => f.key === priorityKey)
 
+  // 스트림: 연결이 열리면 목록 · 요약을 다시 조회해 연결 전에 생긴 알림도 빠지지 않게 한다
+  const { down } = useAlertStream({
+    onOpen: () => setRefresh((n) => n + 1),
+    onAlert: (alert) => {
+      const filter = { statuses: statusFilter.values, priorities: priorityFilter.values }
+      setPage((p) => insertAlert(p, alert, filter).page)
+      setSummaryTick((n) => n + 1)
+      setFresh((s) => new Set(s).add(alert.id))
+      setTimeout(() => setFresh((s) => { const n = new Set(s); n.delete(alert.id); return n }), HIGHLIGHT_MS)
+    },
+  })
+
   useEffect(() => {
     fetchSummary().then(setSummary, () => {})
-  }, [])
+  }, [refresh, summaryTick])
 
   useEffect(() => {
     // 거르기를 빨리 바꾸면 늦게 온 앞 응답을 버린다
+    // 다시 조회할 때는 보이던 목록을 지우지 않는다. 거르기를 바꿀 때만 비운다(changeFilter).
     const mine = ++seq.current
     setLoading(true)
-    setPage(null)
     fetchAlerts(statusFilter.values, priorityFilter.values)
       .then((p) => mine === seq.current && setPage(p))
       .catch(() => {})
       .finally(() => mine === seq.current && setLoading(false))
-  }, [statusFilter, priorityFilter])
+  }, [statusFilter, priorityFilter, refresh])
+
+  const changeFilter = (set) => (key) => {
+    setPage(null)
+    set(key)
+  }
 
   return (
     <main className="alert-main">
       <h1 className="alert-main__title">관제 메인</h1>
+      {down && (
+        <div className="alert-stream-down" role="status">
+          실시간 연결이 끊겼습니다. 다시 연결하는 중입니다
+        </div>
+      )}
       <Summary summary={summary} />
       <section className="alert-list" aria-label="알림 목록">
         <header className="alert-list__head">
           <h2>
-            {statusFilter.label} 알림 <span className="alert-list__total">{loading || !page ? '-' : page.total}</span>
+            {statusFilter.label} 알림 <span className="alert-list__total">{!page ? '-' : page.total}</span>
           </h2>
-          <FilterGroup name="상태" filters={STATUS_FILTERS} value={statusKey} onChange={setStatusKey} />
-          <FilterGroup name="위험 등급" filters={PRIORITY_FILTERS} value={priorityKey} onChange={setPriorityKey} />
+          <FilterGroup name="상태" filters={STATUS_FILTERS} value={statusKey} onChange={changeFilter(setStatusKey)} />
+          <FilterGroup name="위험 등급" filters={PRIORITY_FILTERS} value={priorityKey} onChange={changeFilter(setPriorityKey)} />
         </header>
-        <AlertTable page={page} loading={loading} />
+        <AlertTable page={page} loading={loading} fresh={fresh} />
       </section>
     </main>
   )
@@ -109,8 +137,8 @@ function FilterGroup({ name, filters, value, onChange }) {
   )
 }
 
-function AlertTable({ page, loading }) {
-  if (loading) {
+function AlertTable({ page, loading, fresh }) {
+  if (loading && !page) {
     return (
       <div className="alert-table" aria-busy="true">
         <TableHead />
@@ -136,7 +164,7 @@ function AlertTable({ page, loading }) {
         </div>,
       )
     }
-    rows.push(<AlertRow key={a.id} alert={a} />)
+    rows.push(<AlertRow key={a.id} alert={a} fresh={fresh.has(a.id)} />)
   })
 
   return (
@@ -165,9 +193,9 @@ function TableHead() {
   )
 }
 
-function AlertRow({ alert }) {
+function AlertRow({ alert, fresh }) {
   return (
-    <div className={`alert-row alert-row--${alert.priority.toLowerCase()}`} data-testid="alert-row">
+    <div className={`alert-row alert-row--${alert.priority.toLowerCase()}${fresh ? ' alert-row--fresh' : ''}`} data-testid="alert-row">
       <span>
         <Badge priority={alert.priority} />
       </span>
