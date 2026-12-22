@@ -21,6 +21,7 @@ export default function AlertMain() {
   const [summaryTick, setSummaryTick] = useState(0) // 새 알림이 오면 요약만 다시 조회
   const [fresh, setFresh] = useState(() => new Set()) // 강조 중인 새 알림 번호
   const seq = useRef(0)
+  const pending = useRef([]) // 목록을 다시 조회하는 동안 스트림으로 받은 새 알림
 
   const statusFilter = STATUS_FILTERS.find((f) => f.key === statusKey)
   const priorityFilter = PRIORITY_FILTERS.find((f) => f.key === priorityKey)
@@ -30,6 +31,7 @@ export default function AlertMain() {
     onOpen: () => setRefresh((n) => n + 1),
     onAlert: (alert) => {
       const filter = { statuses: statusFilter.values, priorities: priorityFilter.values }
+      pending.current.push(alert)
       setPage((p) => insertAlert(p, alert, filter).page)
       setSummaryTick((n) => n + 1)
       setFresh((s) => new Set(s).add(alert.id))
@@ -44,10 +46,16 @@ export default function AlertMain() {
   useEffect(() => {
     // 거르기를 빨리 바꾸면 늦게 온 앞 응답을 버린다
     // 다시 조회할 때는 보이던 목록을 지우지 않는다. 거르기를 바꿀 때만 비운다(changeFilter).
+    // 조회 중에 스트림으로 온 알림은 늦게 온 목록 응답에 덮이지 않게 응답에 다시 넣는다
     const mine = ++seq.current
+    const filter = { statuses: statusFilter.values, priorities: priorityFilter.values }
+    pending.current = []
     setLoading(true)
     fetchAlerts(statusFilter.values, priorityFilter.values)
-      .then((p) => mine === seq.current && setPage(p))
+      .then((p) => {
+        if (mine !== seq.current) return
+        setPage(pending.current.reduce((acc, a) => insertAlert(acc, a, filter).page, p))
+      })
       .catch(() => {})
       .finally(() => mine === seq.current && setLoading(false))
   }, [statusFilter, priorityFilter, refresh])

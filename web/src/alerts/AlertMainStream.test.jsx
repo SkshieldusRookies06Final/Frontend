@@ -98,3 +98,39 @@ describe('관제 메인의 스트림', () => {
     expect(rules()).toEqual(['앞', '뒤'])
   })
 })
+
+describe('다시 조회와 스트림이 겹칠 때', () => {
+  it('목록 응답보다 먼저 온 새 알림이 늦게 온 응답에 덮여 사라지지 않는다', async () => {
+    // 목록 응답을 붙잡아 두었다가, 그 사이 스트림으로 새 알림을 보낸 뒤에 응답을 풀어 준다.
+    // 응답마다 규칙 이름을 달리해(목록1, 목록2 …) 응답이 실제로 반영된 것을 확인하고 검사한다.
+    const held = []
+    let n = 0
+    vi.stubGlobal('fetch', (url) => {
+      if (url === '/api/alerts/stream') {
+        let ctrl
+        const body = new ReadableStream({ start(c) { ctrl = c } })
+        stream = { push: (t) => ctrl.enqueue(enc.encode(t)), end: () => ctrl.close() }
+        return Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'text/event-stream' } }))
+      }
+      if (url === '/api/alerts/summary') return json(SUMMARY)
+      if (url.startsWith('/api/alerts?')) {
+        const name = `목록${++n}`
+        return new Promise((resolve) => held.push(() => resolve(new Response(
+          JSON.stringify({ items: [alert(1, 'P1', 5, name)], total: 1 }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }))))
+      }
+      return json({})
+    })
+    render(<AlertMain />)
+    // 처음 조회와 스트림이 열려 생긴 다시 조회가 모두 나갈 때까지 기다린 뒤, 마지막 것만 남기고 푼다
+    await waitFor(() => expect(held.length).toBe(2))
+    held.shift()()
+
+    send(alert(9, 'P1', 9, '겹친 새 알림'))
+    await new Promise((r) => setTimeout(r, 50))
+    held.shift()()
+
+    await screen.findByText('목록2') // 늦게 온 응답이 반영됐다
+    expect(rules()).toEqual(['겹친 새 알림', '목록2'])
+  })
+})
