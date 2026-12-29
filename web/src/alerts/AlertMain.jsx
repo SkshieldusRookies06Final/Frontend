@@ -160,11 +160,6 @@ function AlertTable({ page, loading, grouped }) {
 
   return (
     <div className="alert-table">
-      {page.total > page.items.length && (
-        <p className="alert-list__notice">
-          {page.total}건 가운데 {page.items.length}건을 보입니다. 거르기를 좁히세요
-        </p>
-      )}
       <TableHead />
       {groups.length === 0 ? (
         <div className="alert-list__empty" role="status">

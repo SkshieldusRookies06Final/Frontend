@@ -19,7 +19,6 @@ body { margin: 0; }
 .alert-list { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 12px; background: var(--card); box-shadow: var(--ring); }
 .alert-list__head { display: flex; flex: none; align-items: center; gap: 12px; height: 52px; padding: 0 16px 0 20px; }
 .alert-list__head h2 { margin: 0; font-size: 20px; font-weight: 800; white-space: nowrap; }
-.alert-list__notice { flex: none; margin: 0 20px 8px; padding: 0 12px; border-radius: 6px; background: #fdecd6; color: #a84a08; font-weight: 600; line-height: 32px; }
 .alert-list__empty { display: grid; flex: 1; place-items: center; align-content: center; gap: 16px; color: var(--t2); font-size: 14px; font-weight: 600; }
 .alert-list__empty p { margin: 0; }
 .alert-list__empty .icon { color: var(--t3); }

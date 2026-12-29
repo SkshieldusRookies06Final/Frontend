@@ -91,16 +91,10 @@ describe('관제 메인 알림 목록 · 요약', () => {
     expect(screen.queryByRole('group', { name: '상태로 거르기' })).toBeNull()
   })
 
-  it('100건을 넘으면 목록 위에 안내를 보인다', async () => {
+  it('100건을 넘어도 안내를 보이지 않는다', async () => {
     alertsResponse = { items: Array.from({ length: 100 }, (_, i) => alert(i + 1)), total: 130 }
     render(<AlertMain />)
-    expect(await screen.findByText('130건 가운데 100건을 보입니다. 거르기를 좁히세요')).toBeTruthy()
-  })
-
-  it('100건 이하면 안내가 없다', async () => {
-    alertsResponse = { items: [alert(1)], total: 1 }
-    render(<AlertMain />)
-    await screen.findAllByTestId('alert-row')
+    expect(await screen.findAllByTestId('alert-row')).toHaveLength(100)
     expect(screen.queryByText(/거르기를 좁히세요/)).toBeNull()
   })
 
