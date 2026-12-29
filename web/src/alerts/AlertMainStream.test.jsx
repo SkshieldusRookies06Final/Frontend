@@ -77,6 +77,22 @@ describe('관제 메인의 스트림', () => {
     expect(screen.queryByText('거른 밖')).toBeNull()
   })
 
+  it('고른 로그 소스와 다른 알림은 스트림으로 와도 넣지 않는다', async () => {
+    render(<AlertMain />)
+    await waitFor(() => expect(calls.list).toBeGreaterThanOrEqual(2))
+    await screen.findByText('뒤')
+    const before = calls.list
+    fireEvent.change(screen.getByLabelText('로그 소스로 거르기'), { target: { value: 'web' } })
+    await waitFor(() => expect(calls.list).toBe(before + 1))
+    await screen.findByText('뒤')
+
+    send(alert(4, 'P1', 1, '다른 소스'))
+    send({ ...alert(5, 'P1', 0, '고른 소스'), source_type: 'web' })
+
+    await screen.findByText('고른 소스')
+    expect(screen.queryByText('다른 소스')).toBeNull()
+  })
+
   it('같은 번호가 이미 있으면 넣지 않는다', async () => {
     render(<AlertMain />)
     await waitFor(() => expect(calls.list).toBeGreaterThanOrEqual(2))

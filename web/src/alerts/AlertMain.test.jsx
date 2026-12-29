@@ -109,7 +109,7 @@ describe('관제 메인 알림 목록 · 요약', () => {
   it('처음에는 미종결(NEW · ACK)과 모든 등급을 묻는다', async () => {
     render(<AlertMain />)
     await screen.findByText('조건에 맞는 알림이 없습니다')
-    expect(calls).toContain('/api/alerts?status=NEW&status=ACK&priority=P1&priority=P2&priority=P3')
+    expect(calls).toContain('/api/alerts?status=NEW&status=ACK&priority=P1&priority=P2&priority=P3&source_type=cloudtrail&source_type=aws_waf&source_type=web')
   })
 
   it('거르기를 바꾸면 허용 값만 보내 다시 묻는다', async () => {
@@ -117,9 +117,11 @@ describe('관제 메인 알림 목록 · 요약', () => {
     await screen.findByText('조건에 맞는 알림이 없습니다')
     fireEvent.click(within(screen.getByRole('group', { name: '상태' })).getByText('종결'))
     fireEvent.click(within(screen.getByRole('group', { name: '위험 등급' })).getByText('P2'))
-    await waitFor(() => expect(calls).toContain('/api/alerts?status=CLOSED&priority=P2'))
+    await waitFor(() => expect(calls).toContain('/api/alerts?status=CLOSED&priority=P2&source_type=cloudtrail&source_type=aws_waf&source_type=web'))
+    fireEvent.change(screen.getByLabelText('로그 소스로 거르기'), { target: { value: 'web' } })
+    await waitFor(() => expect(calls).toContain('/api/alerts?status=CLOSED&priority=P2&source_type=web'))
     const listCalls = calls.filter((u) => u.startsWith('/api/alerts?'))
-    const allowed = /^\/api\/alerts\?((status=(NEW|ACK|CLOSED)|priority=P[123])&?)+$/
+    const allowed = /^\/api\/alerts\?((status=(NEW|ACK|CLOSED)|priority=P[123]|source_type=(cloudtrail|aws_waf|web))&?)+$/
     listCalls.forEach((u) => expect(u).toMatch(allowed))
   })
 

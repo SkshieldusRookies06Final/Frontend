@@ -15,6 +15,7 @@ body { margin: 0; background: #161a20; }
 
 .alert-list { display: flex; flex-direction: column; flex: 1; min-height: 0; border: 1px solid #2a303a; border-radius: 6px; background: #1c2129; }
 .alert-list__head { display: flex; align-items: center; gap: 24px; padding: 10px 14px; }
+.source-select { height: 24px; padding: 0 8px; border: 1px solid #39414d; border-radius: 999px; background: #1c2129; color: #cbd5e1; font: inherit; font-size: 12px; cursor: pointer; }
 .alert-list__head h2 { margin: 0 auto 0 0; font-size: 14px; }
 .alert-list__total { color: #9ca3af; }
 .alert-list__notice { margin: 0; padding: 6px 14px; font-size: 12px; color: #f5c07a; }

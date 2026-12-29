@@ -11,13 +11,15 @@ export function compareAlerts(a, b) {
 
 /**
  * 넣은 목록과 넣었는지를 돌려준다. 넣지 않는 때:
- * - 지금 거르기(상태 · 위험 등급)에 맞지 않는다
+ * - 지금 거르기(상태 · 위험 등급 · 로그 소스)에 맞지 않는다
  * - 같은 id가 이미 있다
  * 넣은 뒤 limit(100)을 넘으면 맨 뒤를 뺀다. total은 1 는다.
  */
-export function insertAlert(page, alert, { statuses, priorities }, limit = 100) {
+export function insertAlert(page, alert, { statuses, priorities, sources }, limit = 100) {
   if (!page) return { page, inserted: false }
-  if (!statuses.includes(alert.status) || !priorities.includes(alert.priority)) return { page, inserted: false }
+  if (!statuses.includes(alert.status) || !priorities.includes(alert.priority) || !sources.includes(alert.source_type)) {
+    return { page, inserted: false }
+  }
   if (page.items.some((a) => a.id === alert.id)) return { page, inserted: false }
   const items = [...page.items, alert].sort(compareAlerts)
   const kept = items.length > limit ? items.slice(0, limit) : items

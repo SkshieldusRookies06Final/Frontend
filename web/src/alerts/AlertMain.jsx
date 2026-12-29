@@ -1,7 +1,7 @@
 // 관제 메인(SCR-002)의 알림 요약과 목록(G07c-T-005)과 스트림(G07e-T-002).
 // 오류 상태(400 · 401 · 503)는 G07d-T-002가 더한다.
 import { useEffect, useRef, useState } from 'react'
-import { fetchAlerts, fetchSummary, PRIORITY_FILTERS, STATUS_FILTERS } from './alertApi.js'
+import { fetchAlerts, fetchSummary, PRIORITY_FILTERS, SOURCE_FILTERS, STATUS_FILTERS } from './alertApi.js'
 import { formatKst, formatProbability, STATUS_LABEL } from './format.js'
 import { insertAlert } from './insertAlert.js'
 import { useAlertStream } from './useAlertStream.js'
@@ -14,6 +14,7 @@ const HIGHLIGHT_MS = 3000 // 새 알림을 잠깐 강조하는 시간
 export default function AlertMain() {
   const [statusKey, setStatusKey] = useState('OPEN')
   const [priorityKey, setPriorityKey] = useState('ALL')
+  const [sourceKey, setSourceKey] = useState('ALL')
   const [page, setPage] = useState(null) // { items, total }
   const [summary, setSummary] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -25,12 +26,13 @@ export default function AlertMain() {
 
   const statusFilter = STATUS_FILTERS.find((f) => f.key === statusKey)
   const priorityFilter = PRIORITY_FILTERS.find((f) => f.key === priorityKey)
+  const sourceFilter = SOURCE_FILTERS.find((f) => f.key === sourceKey)
+  const filter = { statuses: statusFilter.values, priorities: priorityFilter.values, sources: sourceFilter.values }
 
   // 스트림: 연결이 열리면 목록 · 요약을 다시 조회해 연결 전에 생긴 알림도 빠지지 않게 한다
   const { down } = useAlertStream({
     onOpen: () => setRefresh((n) => n + 1),
     onAlert: (alert) => {
-      const filter = { statuses: statusFilter.values, priorities: priorityFilter.values }
       pending.current.push(alert)
       setPage((p) => insertAlert(p, alert, filter).page)
       setSummaryTick((n) => n + 1)
@@ -48,17 +50,16 @@ export default function AlertMain() {
     // 다시 조회할 때는 보이던 목록을 지우지 않는다. 거르기를 바꿀 때만 비운다(changeFilter).
     // 조회 중에 스트림으로 온 알림은 늦게 온 목록 응답에 덮이지 않게 응답에 다시 넣는다
     const mine = ++seq.current
-    const filter = { statuses: statusFilter.values, priorities: priorityFilter.values }
     pending.current = []
     setLoading(true)
-    fetchAlerts(statusFilter.values, priorityFilter.values)
+    fetchAlerts(filter.statuses, filter.priorities, filter.sources)
       .then((p) => {
         if (mine !== seq.current) return
         setPage(pending.current.reduce((acc, a) => insertAlert(acc, a, filter).page, p))
       })
       .catch(() => {})
       .finally(() => mine === seq.current && setLoading(false))
-  }, [statusFilter, priorityFilter, refresh])
+  }, [statusFilter, priorityFilter, sourceFilter, refresh])
 
   const changeFilter = (set) => (key) => {
     setPage(null)
@@ -81,6 +82,18 @@ export default function AlertMain() {
           </h2>
           <FilterGroup name="상태" filters={STATUS_FILTERS} value={statusKey} onChange={changeFilter(setStatusKey)} />
           <FilterGroup name="위험 등급" filters={PRIORITY_FILTERS} value={priorityKey} onChange={changeFilter(setPriorityKey)} />
+          <select
+            className="source-select"
+            aria-label="로그 소스로 거르기"
+            value={sourceKey}
+            onChange={(e) => changeFilter(setSourceKey)(e.target.value)}
+          >
+            {SOURCE_FILTERS.map((f) => (
+              <option key={f.key} value={f.key}>
+                {f.label}
+              </option>
+            ))}
+          </select>
         </header>
         <AlertTable page={page} loading={loading} fresh={fresh} />
       </section>
