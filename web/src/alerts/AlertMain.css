@@ -19,6 +19,7 @@ body { margin: 0; }
 .alert-list { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 12px; background: var(--card); box-shadow: var(--ring); }
 .alert-list__head { display: flex; flex: none; align-items: center; gap: 12px; height: 52px; padding: 0 16px 0 20px; }
 .alert-list__head h2 { margin: 0; font-size: 20px; font-weight: 800; white-space: nowrap; }
+.alert-list__notice { margin: 0; color: var(--t2); font-size: 12px; white-space: nowrap; }
 .alert-list__empty { display: grid; flex: 1; place-items: center; align-content: center; gap: 16px; color: var(--t2); font-size: 14px; font-weight: 600; }
 .alert-list__empty p { margin: 0; }
 .alert-list__empty .icon { color: var(--t3); }
@@ -41,7 +42,8 @@ body { margin: 0; }
 .badge--p3, .alert-row__bar--p3 { background: var(--p3); }
 
 /* 상태 칸 */
-.status-chips { display: flex; flex: none; gap: 8px; padding: 0 20px 12px; }
+.status-bar { display: flex; flex: none; align-items: center; gap: 12px; padding: 0 20px 12px; }
+.status-chips { display: flex; gap: 8px; }
 .status-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--t1); font-size: 13px; font-weight: 600; }
 .status-chip strong { font-size: 14px; font-weight: 800; }
 .status-chip .icon { color: var(--t2); }

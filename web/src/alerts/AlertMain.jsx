@@ -22,6 +22,7 @@ export default function AlertMain() {
   const priorityFilter = PRIORITY_FILTERS.find((f) => f.key === priorityKey)
   const sourceFilter = SOURCE_FILTERS.find((f) => f.key === sourceKey)
   const closed = statusKey === 'CLOSED'
+  const capped = page !== null && page.total > page.items.length // 목록 응답 상한(100건)에서 잘렸다
 
   useEffect(() => {
     fetchSummary().then(setSummary, () => {})
@@ -75,7 +76,16 @@ export default function AlertMain() {
           value={priorityKey}
           onChange={setPriorityKey}
         />
-        {!closed && <StatusChips counts={summary?.open_by_status} value={statusKey} onChange={setStatusKey} />}
+        {(!closed || capped) && (
+          <div className="status-bar">
+            {!closed && <StatusChips counts={summary?.open_by_status} value={statusKey} onChange={setStatusKey} />}
+            {capped && (
+              <p className="alert-list__notice">
+                {page.total}건 중 {page.items.length}건 표시
+              </p>
+            )}
+          </div>
+        )}
         <AlertTable page={page} loading={loading} grouped={priorityKey === 'ALL'} />
       </section>
     </main>
