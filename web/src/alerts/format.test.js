@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatKst, formatProbability } from './format.js'
+import { formatAgo, formatKst, formatProbability, formatRule, formatTarget, probabilityTier } from './format.js'
 
 describe('formatKst', () => {
   it('UTC를 한국 시각으로 바꾼다', () => {
@@ -19,5 +19,24 @@ describe('formatProbability', () => {
   it('비어 있으면 "-"다', () => {
     expect(formatProbability(null)).toBe('-')
     expect(formatProbability(undefined)).toBe('-')
+  })
+})
+
+describe('목록 행의 표시', () => {
+  it('정탐 확률을 80% · 50%에서 색 단계로 나눈다', () => {
+    expect([0.8, 0.79, 0.5, 0.49, 0, null].map(probabilityTier)).toEqual(['hi', 'mid', 'mid', 'lo', 'lo', 'none'])
+  })
+  it('지난 시간을 분 · 시간으로 보인다', () => {
+    const at = '2026-12-21T06:00:00Z'
+    const after = (min) => formatAgo(at, Date.parse(at) + min * 60000)
+    expect([after(-1), after(0), after(1), after(59), after(60), after(150)]).toEqual(['방금', '방금', '1분 전', '59분 전', '1시간 전', '2시간 전'])
+  })
+  it('규칙 번호와 이름을 같이 보이고, 이름이 번호와 같으면 한 번만 보인다', () => {
+    expect(formatRule({ rule_id: 'R-002', rule_name: '루트 계정 사용' })).toBe('R-002 루트 계정 사용')
+    expect(formatRule({ rule_id: 'R-002', rule_name: 'R-002' })).toBe('R-002')
+  })
+  it('대상은 그룹 키 값이고 없으면 "-"다', () => {
+    expect(formatTarget({ source_ip: '203.0.113.41' })).toBe('203.0.113.41')
+    expect(formatTarget(null)).toBe('-')
   })
 })

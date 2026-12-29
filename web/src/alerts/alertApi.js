@@ -16,6 +16,13 @@ export const PRIORITY_FILTERS = [
   { key: 'P3', label: 'P3', values: ['P3'] },
 ]
 
+export const SOURCE_FILTERS = [
+  { key: 'ALL', label: '로그 소스 전체', values: ['cloudtrail', 'aws_waf', 'web'] },
+  { key: 'cloudtrail', label: 'CloudTrail', values: ['cloudtrail'] },
+  { key: 'aws_waf', label: 'AWS WAF', values: ['aws_waf'] },
+  { key: 'web', label: 'Web', values: ['web'] },
+]
+
 async function request(path) {
   const res = await fetch(`/api${path}`, { headers: { Accept: 'application/json' } })
   if (!res.ok) {
@@ -28,11 +35,12 @@ async function request(path) {
   return res.json()
 }
 
-// GET /alerts?status=NEW&status=ACK&priority=P1… → { items, total }
-export function fetchAlerts(statuses, priorities) {
+// GET /alerts?status=NEW&status=ACK&priority=P1&source_type=web… → { items, total }
+export function fetchAlerts(statuses, priorities, sources) {
   const q = new URLSearchParams()
   statuses.forEach((s) => q.append('status', s))
   priorities.forEach((p) => q.append('priority', p))
+  sources.forEach((s) => q.append('source_type', s))
   return request(`/alerts?${q}`)
 }
 

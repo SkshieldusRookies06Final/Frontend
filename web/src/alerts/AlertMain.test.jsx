@@ -5,6 +5,7 @@ import AlertMain from './AlertMain.jsx'
 const SUMMARY = {
   open_by_priority: { P1: 8, P2: 15, P3: 7 },
   open_by_status: { NEW: 26, ACK: 4 },
+  closed_by_priority: { P1: 21, P2: 32, P3: 43 },
   recent_by_priority: { P1: 3, P2: 6, P3: 1 },
   window_minutes: 60,
 }
@@ -50,15 +51,15 @@ describe('관제 메인 알림 목록 · 요약', () => {
     vi.stubGlobal('fetch', () => new Promise(() => {}))
     render(<AlertMain />)
     expect(screen.getAllByTestId('skeleton-row').length).toBeGreaterThan(0)
-    const card = screen.getByTestId('summary-open-status')
-    expect(within(card).getAllByText('-')).toHaveLength(2)
+    expect(within(screen.getByRole('group', { name: '위험 등급별 알림 수' })).getAllByText('-')).toHaveLength(3)
+    expect(within(screen.getByRole('group', { name: '상태로 거르기' })).getAllByText('-')).toHaveLength(3)
   })
 
-  it('한 행에 위험 등급 · 규칙 이름 · 로그 소스 · 한국 시각 · 상태 · 정탐 확률을 보인다', async () => {
+  it('한 행에 위험 등급 · 규칙 이름 · 대상 · 로그 소스 · 한국 시각 · 상태 · 정탐 확률을 보인다', async () => {
     alertsResponse = {
       items: [
-        alert(1, { rule_name: 'R-012 Log4j RCE' }),
-        alert(2, { priority: 'P2', source_type: 'cloudtrail', status: 'ACK', ml_probability: null }),
+        alert(1, { rule_id: 'R-012', rule_name: 'Log4j RCE', group: { source_ip: '203.0.113.41' } }),
+        alert(2, { priority: 'P2', source_type: 'cloudtrail', status: 'ACK', ml_probability: null, group: { cloud_account: '123456789012' } }),
       ],
       total: 2,
     }
@@ -68,6 +69,7 @@ describe('관제 메인 알림 목록 · 요약', () => {
     const first = within(rows[0])
     expect(first.getByText('P1')).toBeTruthy()
     expect(first.getByText('R-012 Log4j RCE')).toBeTruthy()
+    expect(first.getByText('203.0.113.41')).toBeTruthy()
     expect(first.getByText('aws_waf')).toBeTruthy()
     expect(first.getByText('12-21 15:12:48')).toBeTruthy()
     expect(first.getByText('새 알림')).toBeTruthy()
@@ -77,15 +79,16 @@ describe('관제 메인 알림 목록 · 요약', () => {
     expect(second.getByText('-')).toBeTruthy()
   })
 
-  it('요약에 등급별 · 상태별 미종결 수와 최근 60분 등급별 발생 수를 보인다', async () => {
+  it('등급 칸에 미종결 수를, 종결 목록이면 종결 수를 보이고 상태 칸은 감춘다', async () => {
     render(<AlertMain />)
-    const open = screen.getByTestId('summary-open-priority')
-    await waitFor(() => expect(within(open).getByText('15')).toBeTruthy())
-    expect(within(open).getByText('8')).toBeTruthy()
-    expect(within(screen.getByTestId('summary-open-status')).getByText('26')).toBeTruthy()
-    const recent = screen.getByTestId('summary-recent')
-    expect(within(recent).getByText('최근 60분 발생 · 위험 등급별')).toBeTruthy()
-    expect(within(recent).getByText('6')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'P1 미종결 8건' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'P2 미종결 15건' })).toBeTruthy()
+    const chips = within(screen.getByRole('group', { name: '상태로 거르기' }))
+    ;['30', '26', '4'].forEach((n) => expect(chips.getByText(n)).toBeTruthy())
+    fireEvent.click(screen.getByRole('button', { name: '종결' }))
+    expect(screen.getByRole('heading', { name: '종결 알림' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'P1 종결 21건' })).toBeTruthy()
+    expect(screen.queryByRole('group', { name: '상태로 거르기' })).toBeNull()
   })
 
   it('100건을 넘으면 목록 위에 안내를 보인다', async () => {
@@ -106,21 +109,35 @@ describe('관제 메인 알림 목록 · 요약', () => {
     expect(await screen.findByText('조건에 맞는 알림이 없습니다')).toBeTruthy()
   })
 
-  it('처음에는 미종결(NEW · ACK)과 모든 등급을 묻는다', async () => {
+  it('처음에는 미종결(NEW · ACK)과 모든 등급 · 모든 로그 소스를 묻는다', async () => {
     render(<AlertMain />)
     await screen.findByText('조건에 맞는 알림이 없습니다')
-    expect(calls).toContain('/api/alerts?status=NEW&status=ACK&priority=P1&priority=P2&priority=P3')
+    expect(calls).toContain('/api/alerts?status=NEW&status=ACK&priority=P1&priority=P2&priority=P3&source_type=cloudtrail&source_type=aws_waf&source_type=web')
   })
 
   it('거르기를 바꾸면 허용 값만 보내 다시 묻는다', async () => {
     render(<AlertMain />)
     await screen.findByText('조건에 맞는 알림이 없습니다')
     fireEvent.click(within(screen.getByRole('group', { name: '상태' })).getByText('종결'))
-    fireEvent.click(within(screen.getByRole('group', { name: '위험 등급' })).getByText('P2'))
-    await waitFor(() => expect(calls).toContain('/api/alerts?status=CLOSED&priority=P2'))
+    fireEvent.click(within(screen.getByRole('group', { name: '위험 등급별 알림 수' })).getByText('P2'))
+    await waitFor(() => expect(calls).toContain('/api/alerts?status=CLOSED&priority=P2&source_type=cloudtrail&source_type=aws_waf&source_type=web'))
+    fireEvent.change(screen.getByLabelText('로그 소스로 거르기'), { target: { value: 'web' } })
+    await waitFor(() => expect(calls).toContain('/api/alerts?status=CLOSED&priority=P2&source_type=web'))
     const listCalls = calls.filter((u) => u.startsWith('/api/alerts?'))
-    const allowed = /^\/api\/alerts\?((status=(NEW|ACK|CLOSED)|priority=P[123])&?)+$/
+    const allowed = /^\/api\/alerts\?((status=(NEW|ACK|CLOSED)|priority=P[123]|source_type=(cloudtrail|aws_waf|web))&?)+$/
     listCalls.forEach((u) => expect(u).toMatch(allowed))
+  })
+
+  it.each(['cloudtrail', 'aws_waf', 'web'])('로그 소스 %s를 고르면 그 소스만 묻고, 전체를 고르면 모두 묻는다', async (source) => {
+    render(<AlertMain />)
+    await screen.findByText('조건에 맞는 알림이 없습니다')
+    const select = screen.getByLabelText('로그 소스로 거르기')
+    const base = '/api/alerts?status=NEW&status=ACK&priority=P1&priority=P2&priority=P3'
+    fireEvent.change(select, { target: { value: source } })
+    await waitFor(() => expect(calls.at(-1)).toBe(`${base}&source_type=${source}`))
+    expect(select.value).toBe(source)
+    fireEvent.change(select, { target: { value: 'ALL' } })
+    await waitFor(() => expect(calls.at(-1)).toBe(`${base}&source_type=cloudtrail&source_type=aws_waf&source_type=web`))
   })
 
   it('등급이 바뀌는 자리에 등급 머리 줄과 건수를 넣는다', async () => {
@@ -129,5 +146,34 @@ describe('관제 메인 알림 목록 · 요약', () => {
     await screen.findAllByTestId('alert-row')
     expect(screen.getByText('2건')).toBeTruthy()
     expect(screen.getByText('1건')).toBeTruthy()
+  })
+
+  it('등급 머리 줄을 누르면 그 등급의 행을 접고 다시 편다', async () => {
+    alertsResponse = { items: [alert(1), alert(2, { priority: 'P2' })], total: 2 }
+    render(<AlertMain />)
+    const head = await screen.findByRole('button', { name: 'P1 1건' })
+    fireEvent.click(head)
+    expect(head.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.getAllByTestId('alert-row')).toHaveLength(1)
+    fireEvent.click(head)
+    expect(screen.getAllByTestId('alert-row')).toHaveLength(2)
+  })
+
+  it('등급 칸을 누르면 그 등급만 묻고, 다시 누르면 모든 등급을 묻는다', async () => {
+    render(<AlertMain />)
+    const card = await screen.findByRole('button', { name: 'P1 미종결 8건' })
+    const source = 'source_type=cloudtrail&source_type=aws_waf&source_type=web'
+    fireEvent.click(card)
+    await waitFor(() => expect(calls.at(-1)).toBe(`/api/alerts?status=NEW&status=ACK&priority=P1&${source}`))
+    expect(card.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(card)
+    await waitFor(() => expect(calls.at(-1)).toBe(`/api/alerts?status=NEW&status=ACK&priority=P1&priority=P2&priority=P3&${source}`))
+  })
+
+  it.each([['새 알림', 'NEW'], ['확인', 'ACK']])('상태 칸 %s를 누르면 %s만 묻는다', async (label, status) => {
+    render(<AlertMain />)
+    await screen.findByText('조건에 맞는 알림이 없습니다')
+    fireEvent.click(within(screen.getByRole('group', { name: '상태로 거르기' })).getByText(label))
+    await waitFor(() => expect(calls.at(-1)).toMatch(new RegExp(`^/api/alerts\\?status=${status}&priority=P1`)))
   })
 })
