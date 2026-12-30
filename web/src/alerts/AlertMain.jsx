@@ -121,7 +121,7 @@ function PriorityCards({ counts, closed, value, onChange }) {
 function StatusChips({ counts, value, onChange }) {
   const chips = [
     { key: 'OPEN', label: '전체', n: counts ? counts.NEW + counts.ACK : '-' },
-    { key: 'NEW', label: STATUS_LABEL.NEW, n: counts?.NEW ?? '-', mark: <i className="status-chip__dot" /> },
+    { key: 'NEW', label: STATUS_LABEL.NEW, n: counts?.NEW ?? '-', mark: <BellIcon /> },
     { key: 'ACK', label: STATUS_LABEL.ACK, n: counts?.ACK ?? '-', mark: <CheckIcon /> },
   ]
   return (
@@ -165,8 +165,9 @@ function AlertTable({ page, loading, grouped }) {
   }
   if (!page) return null
 
-  // 서버가 준 순서(위험 등급 → 발생 시각)를 그대로 두고 등급으로만 묶는다
-  const groups = PRIORITIES.map((p) => [p, page.items.filter((a) => a.priority === p)]).filter(([, items]) => items.length)
+  // 서버가 준 순서(위험 등급 → 발생 시각)를 등급으로 묶고, 묶음 안에서는 내가 확인한 알림을 위에 둔다.
+  // 확인(ACK) 알림은 담당 요원에게만 오므로 목록의 ACK는 모두 내 것이다(ADR-118)
+  const groups = PRIORITIES.map((p) => [p, ackFirst(page.items.filter((a) => a.priority === p))]).filter(([, items]) => items.length)
 
   return (
     <div className="alert-table">
@@ -207,6 +208,11 @@ function AlertTable({ page, loading, grouped }) {
       )}
     </div>
   )
+}
+
+// 확인한 것끼리, 나머지끼리의 순서는 그대로다
+function ackFirst(items) {
+  return [...items.filter((a) => a.status === 'ACK'), ...items.filter((a) => a.status !== 'ACK')]
 }
 
 function TableHead() {
@@ -253,6 +259,15 @@ function AlertRow({ alert, now }) {
 
 function Badge({ priority }) {
   return <span className={`badge badge--${priority.toLowerCase()}`}>{priority}</span>
+}
+
+function BellIcon() {
+  return (
+    <Icon size={14}>
+      <path d="M5 9.5a7 7 0 0 1 14 0v5l2 3H3l2-3z" />
+      <path d="M10 21.5h4" />
+    </Icon>
+  )
 }
 
 function CheckIcon() {

@@ -148,6 +148,23 @@ describe('관제 메인 알림 목록 · 요약', () => {
     expect(screen.getByText('1건')).toBeTruthy()
   })
 
+  it('등급 안에서는 내가 확인한 알림을 위에 두고, 나머지 순서는 서버가 준 대로다', async () => {
+    alertsResponse = {
+      items: [
+        alert(1),
+        alert(2, { status: 'ACK' }),
+        alert(3),
+        alert(4, { status: 'ACK' }),
+        alert(5, { priority: 'P2' }),
+        alert(6, { priority: 'P2', status: 'ACK' }),
+      ],
+      total: 6,
+    }
+    render(<AlertMain />)
+    const rows = await screen.findAllByTestId('alert-row')
+    expect(rows.map((r) => r.textContent.match(/규칙 (\d)/)[1])).toEqual(['2', '4', '1', '3', '6', '5'])
+  })
+
   it('등급 머리 줄을 누르면 그 등급의 행을 접고 다시 편다', async () => {
     alertsResponse = { items: [alert(1), alert(2, { priority: 'P2' })], total: 2 }
     render(<AlertMain />)

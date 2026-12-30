@@ -47,10 +47,8 @@ body { margin: 0; }
 .status-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--t1); font-size: 13px; font-weight: 600; }
 .status-chip strong { font-size: 14px; font-weight: 800; }
 .status-chip .icon { color: var(--t2); }
-.status-chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pri); }
 .status-chip[aria-pressed='true'] { border-color: var(--t1); background: var(--t1); color: #fff; }
 .status-chip[aria-pressed='true'] .icon { color: #fff; }
-.status-chip[aria-pressed='true'] .status-chip__dot { background: #fff; }
 
 /* 목록 */
 .alert-table { display: flex; flex: 1; flex-direction: column; min-height: 0; }
