@@ -1,0 +1,39 @@
+/* 알림 상세. 색 변수는 AlertMain.css의 .alert-main이 준다. 모양만 있어 화면 시안이 바뀌면 이 파일을 고친다. */
+.alert-main--split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 46%); grid-template-rows: minmax(0, 1fr); gap: 12px; }
+.alert-main--split .alert-row { grid-template-columns: 4px minmax(0, 1.3fr) minmax(0, 1fr) 72px 104px 56px 56px 40px; column-gap: 12px; }
+
+.alert-detail { position: relative; overflow-y: auto; padding: 20px 24px; border-radius: 12px; background: var(--card); box-shadow: var(--ring); scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.alert-detail__close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--t2); }
+.alert-detail__head { display: flex; align-items: center; gap: 12px; min-height: 24px; padding-right: 40px; }
+.alert-detail__head h2 { overflow: hidden; margin: 0; font-size: 20px; font-weight: 800; line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
+
+.alert-detail__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; margin: 20px 0 0; padding: 16px; border-radius: 8px; background: var(--row); }
+.alert-detail__facts dt { color: var(--t3); font-size: 12px; }
+.alert-detail__facts dd { margin: 4px 0 0; font-size: 14px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
+
+.alert-detail__section { margin-top: 20px; }
+.alert-detail__section-head { display: flex; align-items: center; justify-content: space-between; min-height: 28px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.alert-detail__section h3 { margin: 0; font-size: 14px; font-weight: 700; }
+.alert-detail__section p { margin: 8px 0 0; color: var(--t2); line-height: 1.5; }
+.alert-detail__evidence, .alert-detail__retry { height: 28px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); color: var(--pri); font-size: 13px; font-weight: 600; }
+.alert-main .alert-detail__evidence:disabled { border-color: var(--line); color: var(--t3); cursor: not-allowed; }
+
+.alert-history { margin: 0; padding: 0; list-style: none; }
+.alert-history li { display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--t2); }
+.alert-history time { font: 12px/20px var(--mono); }
+.alert-history__by { color: var(--t3); font-size: 12px; }
+.alert-history li p { grid-column: 2 / -1; margin: 4px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.alert-detail__skeleton { height: 22px; margin: 0 40px 16px 0; border-radius: 4px; background: var(--line); }
+.alert-detail__error { display: grid; place-items: center; align-content: center; gap: 12px; height: 100%; color: var(--t2); font-size: 14px; font-weight: 600; }
+.alert-detail__error p { margin: 0; }
+
+/* 목록 쪽: 누를 수 있는 행 · 연 알림 · 404 알림 */
+.alert-row--button { width: 100%; border: 0; background: none; font-size: 13px; text-align: left; }
+.alert-main .alert-row--button:focus-visible { outline-offset: -2px; }
+.alert-row--button[aria-current='true'] { background: var(--sel); }
+.alert-row--button[aria-current='true'] .alert-row__rule { font-weight: 700; }
+.alert-list__alert { flex: none; margin: 0 20px 12px; padding: 8px 12px; border-radius: 8px; background: #fff4e6; font-weight: 600; }
+@media (hover: hover) and (pointer: fine) {
+  .alert-row--button:not([aria-current='true']):hover, .alert-detail__close:hover, .alert-detail__evidence:not(:disabled):hover, .alert-detail__retry:hover { background: var(--row); }
+}

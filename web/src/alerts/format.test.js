@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { formatAgo, formatKst, formatProbability, formatRule, formatTarget, probabilityTier } from './format.js'
+import {
+  formatAgo,
+  formatKst,
+  formatProbability,
+  formatRule,
+  formatTarget,
+  hasBlankGroupValue,
+  isPastRetention,
+  probabilityTier,
+} from './format.js'
 
 describe('formatKst', () => {
   it('UTC를 한국 시각으로 바꾼다', () => {
@@ -38,5 +47,24 @@ describe('목록 행의 표시', () => {
   it('대상은 그룹 키 값이고 없으면 "-"다', () => {
     expect(formatTarget({ source_ip: '203.0.113.41' })).toBe('203.0.113.41')
     expect(formatTarget(null)).toBe('-')
+  })
+})
+
+describe('isPastRetention', () => {
+  const now = new Date('2026-12-12T03:00:00Z') // 한국 12-12
+  it('한국 날짜로 7일 전까지는 남아 있다', () => {
+    expect(isPastRetention('2026-12-04T15:00:00Z', now)).toBe(false) // 한국 12-05 00:00
+  })
+  it('그 앞 날짜면 지났다', () => {
+    expect(isPastRetention('2026-12-04T14:59:59Z', now)).toBe(true) // 한국 12-04
+  })
+})
+
+describe('hasBlankGroupValue', () => {
+  it.each([null, '', '  '])('빈 값 %j', (v) => {
+    expect(hasBlankGroupValue({ src_ip: v })).toBe(true)
+  })
+  it('값이 있으면 비지 않았다', () => {
+    expect(hasBlankGroupValue({ src_ip: '203.0.113.7' })).toBe(false)
   })
 })

@@ -1,22 +1,27 @@
 // 관제 메인(SCR-002)의 알림 요약과 목록(G07c-T-005). 등급 칸 · 상태 칸이 요약이면서 거르기다(G-07 결정 33).
-// 오류 상태(400 · 401 · 503)는 G07d-T-002, 스트림은 G07e-T-002, 알림 상세는 G-19가 더한다.
-import { useEffect, useRef, useState } from 'react'
+// 오류 상태(400 · 401 · 503)는 G07d-T-002, 스트림은 G07e-T-002가 더한다. 알림 상세는 AlertDetail.jsx다(G19a-T-002).
+import { useCallback, useEffect, useRef, useState } from 'react'
+import AlertDetail from './AlertDetail.jsx'
 import { fetchAlerts, fetchSummary, PRIORITY_FILTERS, SOURCE_FILTERS, STATUS_FILTERS } from './alertApi.js'
 import { formatAgo, formatKst, formatProbability, formatRule, formatTarget, probabilityTier, STATUS_LABEL } from './format.js'
+import { Badge, Icon } from './parts.jsx'
 import './AlertMain.css'
 
 const PRIORITIES = ['P1', 'P2', 'P3']
 const SKELETON_ROWS = 8
 const AGE_REFRESH_MS = 15000
 
-export default function AlertMain() {
+export default function AlertMain({ onOpenEvidence }) {
   const [statusKey, setStatusKey] = useState('OPEN')
   const [priorityKey, setPriorityKey] = useState('ALL')
   const [sourceKey, setSourceKey] = useState('ALL')
   const [page, setPage] = useState(null) // { items, total }
   const [summary, setSummary] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [openId, setOpenId] = useState(null) // 상세를 연 알림
+  const [missing, setMissing] = useState(false) // 연 알림이 404였다
   const seq = useRef(0)
+  const openedRow = useRef(null)
 
   const statusFilter = STATUS_FILTERS.find((f) => f.key === statusKey)
   const priorityFilter = PRIORITY_FILTERS.find((f) => f.key === priorityKey)
@@ -39,8 +44,23 @@ export default function AlertMain() {
       .finally(() => mine === seq.current && setLoading(false))
   }, [statusFilter, priorityFilter, sourceFilter])
 
+  const openDetail = (id, row) => {
+    openedRow.current = row
+    setMissing(false)
+    setOpenId(id)
+  }
+  // 닫으면 연 행으로 초점을 돌려준다
+  const closeDetail = useCallback(() => {
+    setOpenId(null)
+    openedRow.current?.focus()
+  }, [])
+  const detailNotFound = useCallback(() => {
+    setMissing(true)
+    closeDetail()
+  }, [closeDetail])
+
   return (
-    <main className="alert-main">
+    <main className={openId === null ? 'alert-main' : 'alert-main alert-main--split'}>
       <h1 className="sr-only">관제 메인</h1>
       <section className="alert-list" aria-labelledby="alert-list-title">
         <header className="alert-list__head">
@@ -86,8 +106,16 @@ export default function AlertMain() {
             )}
           </div>
         )}
-        <AlertTable page={page} loading={loading} grouped={priorityKey === 'ALL'} />
+        {missing && (
+          <p className="alert-list__alert" role="alert">
+            없는 알림입니다
+          </p>
+        )}
+        <AlertTable page={page} loading={loading} grouped={priorityKey === 'ALL'} openId={openId} onOpen={openDetail} />
       </section>
+      {openId !== null && (
+        <AlertDetail id={openId} onClose={closeDetail} onNotFound={detailNotFound} onOpenEvidence={onOpenEvidence} />
+      )}
     </main>
   )
 }
@@ -143,7 +171,7 @@ function StatusChips({ counts, value, onChange }) {
   )
 }
 
-function AlertTable({ page, loading, grouped }) {
+function AlertTable({ page, loading, grouped, openId, onOpen }) {
   const [folded, setFolded] = useState({}) // { P1: true } — 접은 등급
   const [now, setNow] = useState(Date.now)
 
@@ -199,7 +227,7 @@ function AlertTable({ page, loading, grouped }) {
                     <span>{items.length}건</span>
                   </button>
                 )}
-                {open && items.map((a) => <AlertRow key={a.id} alert={a} now={now} />)}
+                {open && items.map((a) => <AlertRow key={a.id} alert={a} now={now} current={a.id === openId} onOpen={onOpen} />)}
               </div>
             )
           })}
@@ -224,11 +252,17 @@ function TableHead() {
   )
 }
 
-function AlertRow({ alert, now }) {
+function AlertRow({ alert, now, current, onOpen }) {
   const rule = formatRule(alert)
   const target = formatTarget(alert.group)
   return (
-    <div className="alert-row" data-testid="alert-row">
+    <button
+      type="button"
+      className="alert-row alert-row--button"
+      data-testid="alert-row"
+      aria-current={current || undefined}
+      onClick={(e) => onOpen(alert.id, e.currentTarget)}
+    >
       <span className={`alert-row__bar alert-row__bar--${alert.priority.toLowerCase()}`}>
         <span className="sr-only">{alert.priority}</span>
       </span>
@@ -247,12 +281,8 @@ function AlertRow({ alert, now }) {
       <span className="alert-row__prob">
         <span className={`prob prob--${probabilityTier(alert.ml_probability)}`}>{formatProbability(alert.ml_probability)}</span>
       </span>
-    </div>
+    </button>
   )
-}
-
-function Badge({ priority }) {
-  return <span className={`badge badge--${priority.toLowerCase()}`}>{priority}</span>
 }
 
 function CheckIcon() {
@@ -261,24 +291,5 @@ function CheckIcon() {
       <circle cx="12" cy="12" r="10" />
       <path d="m9 12 2 2 4-4" />
     </Icon>
-  )
-}
-
-function Icon({ size, children }) {
-  return (
-    <svg
-      className="icon"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
   )
 }

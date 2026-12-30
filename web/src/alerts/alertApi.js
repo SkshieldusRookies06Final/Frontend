@@ -44,6 +44,11 @@ export function fetchAlerts(statuses, priorities, sources) {
   return request(`/alerts?${q}`)
 }
 
+// GET /alerts/{id} → 알림 하나 + evidence · history. 상태를 바꾸지 않는다(G-19)
+export function fetchAlert(id) {
+  return request(`/alerts/${encodeURIComponent(id)}`)
+}
+
 // GET /alerts/summary → { open_by_priority, open_by_status, recent_by_priority, window_minutes }
 export function fetchSummary() {
   return request('/alerts/summary')

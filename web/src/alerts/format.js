@@ -1,6 +1,10 @@
 // 알림 목록에서 쓰는 표시 규칙. 서버는 UTC ISO 8601을 주고, 한국 시각으로 바꾸는 것은 화면뿐이다(G-07 "시각").
 
 export const STATUS_LABEL = { NEW: '새 알림', ACK: '확인', CLOSED: '종결' }
+export const VERDICT_LABEL = { TRUE_POSITIVE: '정탐', FALSE_POSITIVE: '오탐', BENIGN: '정상 행위' }
+
+// 원본 이벤트의 보관 기간 load_retention_days(G-05)
+export const LOAD_RETENTION_DAYS = 7
 
 const kst = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Seoul',
@@ -48,4 +52,15 @@ export function formatRule({ rule_id: id, rule_name: name }) {
 // 대상은 대표 규칙의 그룹 키 값이다(RQ-13)
 export function formatTarget(group) {
   return Object.values(group ?? {}).join(' · ') || '-'
+}
+
+// 원본 이벤트가 지워졌을 만큼 오래됐나. 보관 기간은 한국 날짜로 센다(G-05 "색인 이름과 보관 기간")
+export function isPastRetention(iso, now) {
+  const kstDay = (t) => Math.floor((new Date(t).getTime() + 9 * 3600000) / 86400000)
+  return kstDay(now) - kstDay(iso) > LOAD_RETENTION_DAYS
+}
+
+// 그룹 키 값이 비었나: null · 빈 문자열 · 공백뿐인 글. 서버는 그 키를 근거 조건에서 뺀다(G-19)
+export function hasBlankGroupValue(group) {
+  return Object.values(group ?? {}).some((v) => v === null || (typeof v === 'string' && v.trim() === ''))
 }
