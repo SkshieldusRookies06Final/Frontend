@@ -61,16 +61,23 @@ function Body({ alert, onOpenEvidence }) {
       <header className="alert-detail__head">
         <Badge priority={alert.priority} />
         <h2 title={rule}>{rule}</h2>
+        <div className="alert-detail__prob">
+          <span>정탐 확률 · ML 참고용</span>
+          <strong className={`prob prob--${probabilityTier(alert.ml_probability)}`}>{formatProbability(alert.ml_probability)}</strong>
+        </div>
       </header>
-      <dl className="alert-detail__facts">
-        <Fact name="정탐 확률">
-          <span className={`prob prob--${probabilityTier(alert.ml_probability)}`}>{formatProbability(alert.ml_probability)}</span>
+      <dl className="alert-detail__meta">
+        <Fact name="로그 소스" hideName>
+          {alert.source_type}
         </Fact>
-        <Fact name="상태">{STATUS_LABEL[alert.status] ?? alert.status}</Fact>
+        <Fact name="발생 시각">{formatKst(alert.occurred_at)} (KST)</Fact>
+      </dl>
+      <dl className="alert-detail__meta">
+        <Fact name="상태" hideName>
+          {STATUS_LABEL[alert.status] ?? alert.status}
+        </Fact>
         <Fact name="판정">{VERDICT_LABEL[alert.verdict] ?? alert.verdict ?? '-'}</Fact>
         <Fact name="담당 요원">{alert.assignee_id ?? '-'}</Fact>
-        <Fact name="로그 소스">{alert.source_type}</Fact>
-        <Fact name="발생 시각">{formatKst(alert.occurred_at)}</Fact>
       </dl>
       <Evidence alert={alert} onOpen={onOpenEvidence} />
       <History lines={alert.history} />
@@ -78,10 +85,11 @@ function Body({ alert, onOpenEvidence }) {
   )
 }
 
-function Fact({ name, children }) {
+// 값만 봐도 아는 것은 이름을 화면에서 감추고 화면 낭독기에만 읽어 준다
+function Fact({ name, hideName, children }) {
   return (
     <div>
-      <dt>{name}</dt>
+      <dt className={hideName && 'sr-only'}>{name}</dt>
       <dd>{children}</dd>
     </div>
   )
@@ -100,6 +108,10 @@ function Evidence({ alert, onOpen }) {
           title={onOpen ? undefined : '준비 중'}
           onClick={() => onOpen(alert.evidence)}
         >
+          <Icon size={13}>
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </Icon>
           근거 보기
         </button>
       </div>

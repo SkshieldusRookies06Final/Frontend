@@ -94,16 +94,16 @@ describe('관제 메인 알림 상세', () => {
     const p = await open(detail(1))
     expect(p.getByText('P1')).toBeTruthy()
     expect(fact(p, '로그 소스')).toBe('aws_waf')
-    expect(fact(p, '발생 시각')).toBe('12-21 15:12:48')
+    expect(fact(p, '발생 시각')).toBe('12-21 15:12:48 (KST)')
     expect(fact(p, '상태')).toBe('확인')
     expect(fact(p, '판정')).toBe('-')
     expect(fact(p, '담당 요원')).toBe('agenta')
-    expect(fact(p, '정탐 확률')).toBe('87%')
+    expect(fact(p, '정탐 확률 · ML 참고용')).toBe('87%')
   })
 
   it('정탐 확률과 담당 요원이 비어 있으면 "-"다', async () => {
     const p = await open(detail(1, { status: 'NEW', assignee_id: null, ml_probability: null, history: [T1] }))
-    expect(fact(p, '정탐 확률')).toBe('-')
+    expect(fact(p, '정탐 확률 · ML 참고용')).toBe('-')
     expect(fact(p, '담당 요원')).toBe('-')
   })
 
