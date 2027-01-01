@@ -1,0 +1,56 @@
+/* 이벤트 검색(SCR-003). 색과 크기는 Figma "화면_흐름도_v4"의 SCR-003-01 · 04에서 가져왔다. */
+.event-search {
+  --bg: #f3f5f8; --card: #fff; --row: #f7f8fa; --line: #e4e8ee; --edge: #8490a1;
+  --t1: #141a22; --t2: #465162; --t3: #647084; --pri: #2456c4; --warn: #b54708; --warn-bg: #ffe8cc;
+  --mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  display: grid; gap: 10px; padding: 16px 20px; border-radius: 12px; background: var(--bg); color: var(--t2);
+  color-scheme: light; font-size: 13px;
+}
+.event-search * { box-sizing: border-box; }
+.event-search :focus-visible { outline: 2px solid var(--pri); outline-offset: 2px; }
+.event-search__title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.event-search__card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+
+/* 검색 조건 */
+.event-form { padding: 16px; }
+.event-form__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.event-form__row + .event-form__row { align-items: center; justify-content: space-between; margin-top: 10px; }
+.event-form label { display: grid; flex: 1 1 116px; gap: 8px; font-size: 12px; }
+.event-form label:has([type='datetime-local']) { flex: 0 0 auto; }
+.event-form .event-form__wide { flex-grow: 2; }
+.event-form input, .event-form select { width: 100%; height: 32px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); color: var(--t1); font: inherit; }
+.event-form .event-form__mono { font-family: var(--mono); }
+.event-form input::placeholder { color: var(--t3); }
+.event-form button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); color: var(--t1); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.event-form .event-form__submit { border-color: var(--pri); background: var(--pri); color: #fff; }
+.event-form button svg { width: 16px; height: 16px; }
+.event-form .event-form__now { border: 0; background: none; color: var(--t2); }
+.event-form button:hover { filter: brightness(.96); }
+.event-form small { font-size: 12px; }
+
+/* 검색 결과 */
+.event-result__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; padding: 16px 16px 12px; }
+.event-result__head h2 { margin: 0; color: var(--t1); font-size: 16px; }
+.event-result__head p { flex-basis: 100%; margin: 0; color: var(--warn); font-size: 12px; }
+.event-result__applied { flex-basis: 100%; overflow-wrap: anywhere; font-size: 12px; }
+.event-result__applied b { display: inline-block; margin-right: 4px; padding: 1px 8px; border: 1px solid #cdd4de; border-radius: 4px; background: var(--row); }
+.event-result__applied[data-changed='true'] { color: var(--warn); }
+.event-result__applied[data-changed='true'] b { border-color: var(--warn-bg); background: var(--warn-bg); }
+.event-result__spaces { padding: 1px 0; border: 1px solid var(--edge); background: var(--row); font-family: var(--mono); white-space: break-spaces; }
+.event-result__scroll { overflow-x: auto; }
+.event-result__scroll table { width: 100%; min-width: 1080px; border-collapse: collapse; table-layout: fixed; }
+.event-result__scroll th { height: 28px; background: var(--row); color: var(--t3); font-size: 12px; font-weight: 400; text-align: left; }
+.event-result__scroll :is(th, td) { padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event-result__scroll :is(th, td):first-child { width: 162px; padding-left: 16px; }
+.event-result__scroll th:nth-child(2) { width: 94px; }
+.event-result__scroll th:nth-child(3) { width: 19%; }
+.event-result__scroll th:nth-child(4) { width: 76px; }
+.event-result__scroll th:nth-child(5) { width: 130px; }
+.event-result__scroll th:nth-child(6) { width: 12%; }
+.event-result__scroll th:nth-child(7) { width: 116px; }
+.event-result__scroll td { height: 38px; }
+.event-result__scroll .event-result__name { color: var(--t1); font-weight: 700; }
+.event-result__scroll .event-result__action { color: var(--t1); }
+.event-result__scroll .event-result__mono { font-family: var(--mono); }
+.event-result__skeleton span { display: block; height: 20px; margin-right: 8px; border-radius: 4px; background: var(--line); }
+.event-result__empty { margin: 0; padding: 72px 16px; color: var(--t2); font-size: 14px; font-weight: 600; text-align: center; }
