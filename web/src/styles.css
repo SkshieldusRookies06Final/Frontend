@@ -58,32 +58,52 @@ button:disabled { cursor: default; opacity: .6; }
   .auth__curves { display: none; }
   .card { padding-inline: 24px; }
 }
-.link { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
 
 /* 로그인한 뒤의 공통 틀 */
-.shell { display: grid; grid-template: 70px 1fr / 238px 1fr; min-height: 100vh; }
-.shell > .brand { padding: 0 24px; background: var(--bar); border: solid var(--line); border-width: 0 1px 1px 0; }
-.shell > .brand small { font-size: 10px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 32px; background: var(--bar); border-bottom: 1px solid var(--line); color: var(--sub); }
-.topbar b { margin-left: 6px; color: var(--text); }
-.topbar button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 6px; background: none; color: var(--sub); }
-.topbar button:hover { background: var(--line); color: var(--text); }
-.topbar svg, .menu svg { width: 17px; height: 17px; }
-.menu { padding: 16px 12px; background: var(--bar); border-right: 1px solid var(--line); }
-.menu h2 { margin: 0; padding: 4px 10px 6px; font-size: 11px; color: #7d899b; }
-.menu a, .menu span { display: flex; align-items: center; gap: 10px; height: 40px; margin-bottom: 4px; padding: 0 10px; border-radius: 6px; color: #c3cbd6; text-decoration: none; }
-.menu a:hover { background: var(--panel); }
-.menu a[aria-current="page"] { background: #132544; color: #7fb0ff; font-weight: 700; }
-.menu span { color: #657186; cursor: default; }
-.page { min-width: 0; padding: 26px 32px; }
-.page h1 { margin: 0 0 28px; font-size: 22px; }
-.panel { padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--sub); }
+.shell { display: grid; grid-template: 56px 1fr / 176px minmax(0, 1fr); min-height: 100vh; }
+.shell.folded { grid-template-columns: 56px minmax(0, 1fr); }
+.topbar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 16px; border-bottom: 1px solid var(--line); background: var(--card); }
+.topbar .brand { gap: 8px; }
+.topbar .brand svg { width: 24px; height: 24px; }
+.topbar .brand strong { font-size: 20px; }
+.topbar .brand small { margin-left: 8px; font-size: 15px; font-weight: 600; color: var(--t2); }
+.topbar .brand small::before { content: "· "; }
+.folded .brand__text { display: none; }
+.topbar button, .menu__fold { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--t2); }
+.topbar button:hover, .menu__fold:hover { background: var(--bg); color: var(--t1); }
+.topbar button svg, .menu__fold svg { width: 18px; height: 18px; }
+.menu { position: relative; padding: 16px 8px; border-right: 1px solid var(--line); background: var(--card); }
+.menu__fold { position: absolute; top: 8px; right: 10px; }
+.menu h2 { margin: 0; padding: 4px 8px; font-size: 12px; line-height: 18px; color: var(--t2); }
+.menu div + div { margin-top: 12px; }
+.menu a, .menu span { display: flex; align-items: center; gap: 8px; height: 40px; margin-bottom: 4px; padding: 0 9px; border-radius: 8px; color: var(--t2); text-decoration: none; }
+.menu a svg, .menu span svg { flex: none; width: 22px; height: 22px; }
+.menu b { font-weight: inherit; white-space: nowrap; }
+.menu a:hover { background: var(--bg); }
+.menu a[aria-current="page"] { background: var(--sel); color: var(--pri); font-weight: 700; }
+.menu span { color: var(--t3); cursor: default; }
+.folded .menu { padding-top: 46px; }
+.folded .menu__fold { top: 4px; }
+.folded .menu h2 { display: none; }
+.folded .menu b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.folded .menu div + div { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+.page { min-width: 0; padding: 16px 20px; }
+.page h1 { margin: 0 0 16px; font-size: 20px; }
+.panel { padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--t2); }
+
+/* 확인 창 */
+.confirm { width: 360px; max-width: calc(100% - 32px); padding: 24px; border: 0; border-radius: 16px; background: var(--card); color: var(--t1); }
+.confirm::backdrop { background: rgba(20, 26, 34, .45); }
+.confirm h2 { margin: 0 0 20px; font-size: 18px; }
+.confirm div { display: flex; justify-content: flex-end; gap: 8px; }
+.confirm button { height: 36px; padding: 0 18px; border-radius: 8px; font-weight: 700; }
+.confirm button:not(.primary) { padding: 0 26px; border: 1px solid var(--edge); background: var(--card); }
+
 @media (max-width: 800px) {
-  .shell { grid-template: auto auto auto 1fr / 1fr; }
-  .shell > .brand, .topbar { min-height: 60px; }
-  .topbar, .page { padding-inline: 16px; }
-  .menu { display: flex; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .menu h2 { display: none; }
+  .shell, .shell.folded { grid-template: 56px auto 1fr / minmax(0, 1fr); }
+  .menu, .folded .menu { display: flex; overflow-x: auto; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .menu__fold, .menu h2 { display: none; }
   .menu div { display: flex; }
+  .menu div + div, .folded .menu div + div { margin: 0; padding: 0; border: 0; }
   .menu a, .menu span { margin: 0; white-space: nowrap; }
 }
