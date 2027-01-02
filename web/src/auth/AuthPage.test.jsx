@@ -32,6 +32,24 @@ test('shows a notice and switches to the login tab after signup', async () => {
   expect(JSON.parse(init.body)).toEqual({ username: 'analyst1', password: 'Passw0rd!', employee_key: 'key' })
 })
 
+test('marks the wrong fields and sends nothing when the signup format is wrong', async () => {
+  render(<MemoryRouter initialEntries={['/login']}><App /></MemoryRouter>)
+  await userEvent.click(screen.getByRole('tab', { name: '가입' }))
+  await userEvent.type(screen.getByLabelText(/^아이디/), 'A')
+  await clickSignup()
+  expect(screen.getByLabelText(/^아이디/).getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByLabelText(/^비밀번호/).getAttribute('aria-invalid')).toBe('true')
+  expect(document.activeElement).toBe(screen.getByLabelText(/^아이디/))
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('sends nothing when only the employee key is empty', async () => {
+  await fillSignup()
+  await userEvent.clear(screen.getByLabelText(/^사원인증키/))
+  await clickSignup()
+  expect(fetch).not.toHaveBeenCalled()
+})
+
 test.each([
   [400, 'INVALID_PARAM', '이미 있는 아이디입니다', '이미 있는 아이디입니다'],
   [403, 'FORBIDDEN', '-', '사원인증키가 맞지 않습니다'],
