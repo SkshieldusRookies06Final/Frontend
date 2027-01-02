@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -6,6 +6,10 @@ import App from '../App.jsx'
 
 /** 게이트웨이 자리에 세우는 응답. */
 const respond = (status, body) => fetch.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }))
+
+// jsdom에는 dialog를 여닫는 함수가 없어 대신 세운다.
+HTMLDialogElement.prototype.showModal ??= function () { this.open = true }
+HTMLDialogElement.prototype.close ??= function () { this.open = false; this.dispatchEvent(new Event('close')) }
 
 beforeEach(() => vi.stubGlobal('fetch', vi.fn()))
 afterEach(() => { cleanup(); sessionStorage.clear(); vi.unstubAllGlobals() })
@@ -31,6 +35,24 @@ test('shows a notice and switches to the login tab after signup', async () => {
   const [url, init] = fetch.mock.calls[0]
   expect(url).toBe('/api/auth/signup')
   expect(JSON.parse(init.body)).toEqual({ username: 'analyst1', password: 'Passw0rd!', employee_key: 'key' })
+})
+
+test('marks the wrong fields and sends nothing when the signup format is wrong', async () => {
+  render(<MemoryRouter initialEntries={['/login']}><App /></MemoryRouter>)
+  await userEvent.click(screen.getByRole('tab', { name: '가입' }))
+  await userEvent.type(screen.getByLabelText(/^아이디/), 'A')
+  await clickSignup()
+  expect(screen.getByLabelText(/^아이디/).getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByLabelText(/^비밀번호/).getAttribute('aria-invalid')).toBe('true')
+  expect(document.activeElement).toBe(screen.getByLabelText(/^아이디/))
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('sends nothing when only the employee key is empty', async () => {
+  await fillSignup()
+  await userEvent.clear(screen.getByLabelText(/^사원인증키/))
+  await clickSignup()
+  expect(fetch).not.toHaveBeenCalled()
 })
 
 test.each([
@@ -78,6 +100,7 @@ test('stores the token in session storage and goes to the main page after login'
   expect(sessionStorage.getItem('access_token')).toBe('jwt')
 
   await userEvent.click(screen.getByRole('button', { name: '로그아웃' }))
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '로그아웃' }))
   expect(screen.getByRole('tab', { name: '로그인' })).toBeTruthy()
   expect(sessionStorage.getItem('access_token')).toBeNull()
 })
@@ -89,4 +112,20 @@ test('does not say which value was wrong when login fails', async () => {
   expect(screen.getByLabelText('아이디').value).toBe('analyst1')
   expect(screen.getByLabelText('비밀번호').value).toBe('')
   expect(sessionStorage.getItem('access_token')).toBeNull()
+})
+
+test('stays logged in when logout is cancelled', async () => {
+  respond(200, { access_token: 'jwt' })
+  await login()
+  await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
+  await userEvent.click(screen.getByRole('button', { name: '취소' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(sessionStorage.getItem('access_token')).toBe('jwt')
+})
+
+test('folds and unfolds the menu', async () => {
+  respond(200, { access_token: 'jwt' })
+  await login()
+  await userEvent.click(await screen.findByRole('button', { name: '메뉴 접기' }))
+  expect(screen.getByRole('button', { name: '메뉴 펼치기' }).getAttribute('aria-expanded')).toBe('false')
 })
