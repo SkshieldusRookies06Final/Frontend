@@ -1,9 +1,6 @@
-/** SCR-002 관제 메인의 자리. 요약과 알림 목록은 G-07c가 채운다. */
+import AlertMain from './alerts/AlertMain.jsx'
+
+/** SCR-002 관제 메인. 지금은 알림 요약과 목록(G-07c)만 있다. */
 export default function MainPage() {
-  return (
-    <>
-      <h1>관제 메인</h1>
-      <section className="panel">알림 목록이 들어올 자리입니다.</section>
-    </>
-  )
+  return <AlertMain />
 }

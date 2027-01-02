@@ -21,7 +21,9 @@ test('shows the login page at any URL and calls no API without a token', () => {
 
 test('attaches the token to requests', async () => {
   sessionStorage.setItem('access_token', 'jwt')
-  respond(200, { username: 'analyst1' })
+  // 관제 메인은 알림도 부른다. 부르는 차례에 기대지 않게 주소로 답한다.
+  fetch.mockImplementation(async (url) => new Response(
+    JSON.stringify(url === '/api/auth/me' ? { username: 'analyst1' } : { items: [], total: 0 })))
   open('/')
   expect(await screen.findByText('analyst1')).toBeTruthy()
   expect(fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer jwt')
