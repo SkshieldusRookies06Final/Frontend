@@ -14,18 +14,19 @@ export function errorView(err) {
   return { text: UNAVAILABLE, retry: true }
 }
 
-/** 폼 하나의 보내는 중 · 오류 상태를 맡는다. action은 폼의 값을 받아 API를 부르는 함수다. */
+/** 폼 하나의 보내는 중 · 오류 상태를 맡는다. action은 폼의 값과 폼을 받아 API를 부르는 함수다. */
 export function useSubmit(action) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
 
   async function submit(event) {
     event.preventDefault()
-    const values = Object.fromEntries(new FormData(event.currentTarget))
+    const form = event.currentTarget
+    const values = Object.fromEntries(new FormData(form))
     setPending(true)
     setError(null)
     try {
-      await action(values)
+      await action(values, form)
     } catch (err) {
       setError(errorView(err))
     } finally {
