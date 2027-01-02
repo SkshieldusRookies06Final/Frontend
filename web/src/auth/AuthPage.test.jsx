@@ -116,6 +116,7 @@ test('does not say which value was wrong when login fails', async () => {
 
 test('stays logged in when logout is cancelled', async () => {
   respond(200, { access_token: 'jwt' })
+  respond(200, { username: 'analyst1' })
   await login()
   await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
   await userEvent.click(screen.getByRole('button', { name: '취소' }))
@@ -125,6 +126,7 @@ test('stays logged in when logout is cancelled', async () => {
 
 test('folds and unfolds the menu', async () => {
   respond(200, { access_token: 'jwt' })
+  respond(200, { username: 'analyst1' })
   await login()
   await userEvent.click(await screen.findByRole('button', { name: '메뉴 접기' }))
   expect(screen.getByRole('button', { name: '메뉴 펼치기' }).getAttribute('aria-expanded')).toBe('false')
