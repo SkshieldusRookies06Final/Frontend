@@ -94,6 +94,7 @@ async function login() {
 
 test('stores the token in session storage and goes to the main page after login', async () => {
   respond(200, { access_token: 'jwt', token_type: 'Bearer', expires_in: 3600 })
+  respond(200, { username: 'analyst1' }) // 관제 메인이 부르는 /auth/me
   await login()
   expect(await screen.findByRole('heading', { name: '관제 메인' })).toBeTruthy()
   expect(sessionStorage.getItem('access_token')).toBe('jwt')
@@ -115,6 +116,7 @@ test('does not say which value was wrong when login fails', async () => {
 
 test('stays logged in when logout is cancelled', async () => {
   respond(200, { access_token: 'jwt' })
+  respond(200, { username: 'analyst1' })
   await login()
   await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
   await userEvent.click(screen.getByRole('button', { name: '취소' }))
@@ -124,6 +126,7 @@ test('stays logged in when logout is cancelled', async () => {
 
 test('folds and unfolds the menu', async () => {
   respond(200, { access_token: 'jwt' })
+  respond(200, { username: 'analyst1' })
   await login()
   await userEvent.click(await screen.findByRole('button', { name: '메뉴 접기' }))
   expect(screen.getByRole('button', { name: '메뉴 펼치기' }).getAttribute('aria-expanded')).toBe('false')

@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet } from 'react-router'
 import Brand from './Brand.jsx'
+import { api } from './api.js'
 import { clearToken } from './auth/token.js'
 import LogoutDialog from './LogoutDialog.jsx'
 import { GridIcon, LogoutIcon, PanelIcon, PulseIcon, ReportIcon, SearchIcon } from './icons.jsx'
@@ -19,21 +20,28 @@ const MENU = [
 
 /** 로그인한 뒤 모든 화면이 같이 쓰는 틀(왼쪽 메뉴 · 상단). 화면은 Outlet 자리에 들어간다. */
 export default function Layout() {
+  const [username, setUsername] = useState('')
   const [folded, setFolded] = useState(false)
   const [leaving, setLeaving] = useState(false) // 로그아웃 확인 창이 떠 있나
 
-  const navigate = useNavigate()
-
-  function logout() {
-    clearToken()
-    navigate('/login')
-  }
+  // 토큰이 지났으면 여기서 401을 받고 로그인 화면으로 간다. 다른 오류면 이름만 비워 둔다.
+  useEffect(() => {
+    api('GET', '/auth/me').then((me) => setUsername(me.username), () => {})
+  }, [])
 
   return (
     <div className={folded ? 'shell folded' : 'shell'}>
       <header className="topbar">
         <Brand />
-        <button onClick={() => setLeaving(true)} aria-label="로그아웃" title="로그아웃"><LogoutIcon /></button>
+        <div className="user">
+          {username && (
+            <span className="user__name">
+              <span className="avatar" aria-hidden="true">{(username[0] + username.at(-1)).toUpperCase()}</span>
+              <strong>{username}</strong>
+            </span>
+          )}
+          <button onClick={() => setLeaving(true)} aria-label="로그아웃" title="로그아웃"><LogoutIcon /></button>
+        </div>
       </header>
       <nav className="menu">
         <button className="menu__fold" aria-expanded={!folded} aria-label={folded ? '메뉴 펼치기' : '메뉴 접기'}
@@ -48,7 +56,7 @@ export default function Layout() {
         ))}
       </nav>
       <main className="page"><Outlet /></main>
-      {leaving && <LogoutDialog onLogout={logout} onClose={() => setLeaving(false)} />}
+      {leaving && <LogoutDialog onLogout={clearToken} onClose={() => setLeaving(false)} />}
     </div>
   )
 }

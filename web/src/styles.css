@@ -69,9 +69,12 @@ button:disabled { cursor: default; opacity: .6; }
 .topbar .brand small { margin-left: 8px; font-size: 15px; font-weight: 600; color: var(--t2); }
 .topbar .brand small::before { content: "· "; }
 .folded .brand__text { display: none; }
-.topbar button, .menu__fold { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--t2); }
-.topbar button:hover, .menu__fold:hover { background: var(--bg); color: var(--t1); }
-.topbar button svg, .menu__fold svg { width: 18px; height: 18px; }
+.user { display: flex; align-items: center; gap: 12px; }
+.user__name { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 4px; border-radius: 16px; background: var(--bg); font-size: 13px; }
+.avatar { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 50%; background: var(--sel); color: var(--pri); font-size: 11px; font-weight: 700; }
+.user button, .menu__fold { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--t2); }
+.user button:hover, .menu__fold:hover { background: var(--bg); color: var(--t1); }
+.user button svg, .menu__fold svg { width: 18px; height: 18px; }
 .menu { position: relative; padding: 16px 8px; border-right: 1px solid var(--line); background: var(--card); }
 .menu__fold { position: absolute; top: 8px; right: 10px; }
 .menu h2 { margin: 0; padding: 4px 8px; font-size: 12px; line-height: 18px; color: var(--t2); }
