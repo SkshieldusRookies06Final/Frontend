@@ -1,5 +1,5 @@
-// 알림 목록 · 요약 요청. 모든 API는 게이트웨이의 /api 아래로 나간다(G-07 "경로와 인증").
-// 토큰을 붙이는 공통 요청 도구는 G02d-T-002가 만든다. 그것이 들어오면 request를 그것으로 바꾼다.
+// 알림 목록 · 요약 요청. 토큰 붙이기와 401 처리는 공통 요청 도구(api.js)가 한다.
+import { api } from '../api.js'
 
 // 거르기는 허용 값만 보낸다(G-07c). 화면의 칸 하나가 보내는 값 묶음이다.
 export const STATUS_FILTERS = [
@@ -23,28 +23,16 @@ export const SOURCE_FILTERS = [
   { key: 'web', label: 'Web', values: ['web'] },
 ]
 
-async function request(path) {
-  const res = await fetch(`/api${path}`, { headers: { Accept: 'application/json' } })
-  if (!res.ok) {
-    const body = await res.json().catch(() => null)
-    const err = new Error(body?.message ?? `HTTP ${res.status}`)
-    err.status = res.status
-    err.code = body?.code
-    throw err
-  }
-  return res.json()
-}
-
 // GET /alerts?status=NEW&status=ACK&priority=P1&source_type=web… → { items, total }
 export function fetchAlerts(statuses, priorities, sources) {
   const q = new URLSearchParams()
   statuses.forEach((s) => q.append('status', s))
   priorities.forEach((p) => q.append('priority', p))
   sources.forEach((s) => q.append('source_type', s))
-  return request(`/alerts?${q}`)
+  return api('GET', `/alerts?${q}`)
 }
 
 // GET /alerts/summary → { open_by_priority, open_by_status, recent_by_priority, window_minutes }
 export function fetchSummary() {
-  return request('/alerts/summary')
+  return api('GET', '/alerts/summary')
 }

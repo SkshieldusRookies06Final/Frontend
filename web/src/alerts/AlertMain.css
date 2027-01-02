@@ -1,5 +1,4 @@
 /* 관제 메인 알림 목록. 색과 크기는 "SOC UI 노트북 작동판(흰 틀)"의 값이다. */
-body { margin: 0; }
 
 .alert-main {
   --bg: #f3f5f8; --card: #fff; --border: #cdd4de; --line: #e4e8ee; --row: #f7f8fa; --sel: #e9f0fd; --edge: #8490a1;
@@ -7,7 +6,7 @@ body { margin: 0; }
   --p1: #b3001b; --p2: #ff8a00; --p3: #fad500;
   --ring: 0 0 0 1px rgba(16, 24, 40, .07), 0 1px 2px -1px rgba(16, 24, 40, .08), 0 2px 4px rgba(16, 24, 40, .04);
   --mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
-  height: 100vh; box-sizing: border-box; padding: 16px 20px; background: var(--bg); color: var(--t1);
+  height: calc(100vh - 88px); /* 상단 56px · 화면 여백 위아래 16px씩(styles.css) */ color: var(--t1);
   font-family: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 13px; font-variant-numeric: tabular-nums;
 }
 .alert-main * { box-sizing: border-box; }

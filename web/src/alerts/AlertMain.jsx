@@ -40,7 +40,7 @@ export default function AlertMain() {
   }, [statusFilter, priorityFilter, sourceFilter])
 
   return (
-    <main className="alert-main">
+    <div className="alert-main">
       <h1 className="sr-only">관제 메인</h1>
       <section className="alert-list" aria-labelledby="alert-list-title">
         <header className="alert-list__head">
@@ -88,7 +88,7 @@ export default function AlertMain() {
         )}
         <AlertTable page={page} loading={loading} grouped={priorityKey === 'ALL'} />
       </section>
-    </main>
+    </div>
   )
 }
 
